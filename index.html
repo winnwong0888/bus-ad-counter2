@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bus Ad Counter — ZA vs Competitors</title>
+<style>
+  :root{
+    --za:#0b5fff; --comp:#e8452c; --bg:#f4f6f9; --card:#fff;
+    --text:#1a1d24; --muted:#6b7280; --border:#e2e6ee; --ok:#16a34a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+       background:var(--bg); color:var(--text); padding-bottom:90px;}
+  header{background:var(--za); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:10;
+         box-shadow:0 2px 8px rgba(0,0,0,.12);}
+  header h1{margin:0; font-size:17px; font-weight:600;}
+  header p{margin:2px 0 0; font-size:12px; opacity:.85;}
+  .wrap{padding:12px; max-width:720px; margin:0 auto;}
+  .card{background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px;
+        box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  label{display:block; font-size:12px; font-weight:600; color:var(--muted);
+        text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px;}
+  input,select,textarea{width:100%; padding:10px 12px; border:1px solid var(--border);
+        border-radius:8px; font-size:15px; background:#fff; color:var(--text);}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--za); border-color:transparent;}
+  .row{display:flex; gap:10px;}
+  .row > div{flex:1;}
+  .section-title{font-size:13px; font-weight:700; color:var(--text); margin:0 0 10px;
+                 display:flex; align-items:center; gap:8px;}
+  .dot{width:10px; height:10px; border-radius:50%; display:inline-block;}
+  .dot.za{background:var(--za);} .dot.comp{background:var(--comp);}
+  .brand-row{display:flex; align-items:center; gap:10px; padding:8px 0;
+             border-bottom:1px solid var(--border);}
+  .brand-row:last-child{border-bottom:none;}
+  .brand-name{flex:1; font-size:15px; font-weight:500;}
+  .brand-name small{display:block; font-size:11px; color:var(--muted); font-weight:400;}
+  .stepper{display:flex; align-items:center; gap:6px;}
+  .stepper button{width:38px; height:38px; border-radius:8px; border:1px solid var(--border);
+        background:#fff; font-size:20px; font-weight:600; color:var(--text); cursor:pointer;
+        display:flex; align-items:center; justify-content:center;}
+  .stepper button:active{transform:scale(.94);}
+  .stepper .plus{background:var(--za); color:#fff; border-color:var(--za);}
+  .stepper .minus{color:var(--comp);}
+  .count-val{min-width:34px; text-align:center; font-size:17px; font-weight:700;}
+  .add-brand{display:flex; gap:8px; margin-top:10px;}
+  .add-brand input{flex:1;}
+  .add-brand button{padding:0 16px; border-radius:8px; border:none; background:var(--text);
+        color:#fff; font-weight:600; cursor:pointer;}
+  .summary-bar{position:fixed; bottom:0; left:0; right:0; background:#fff;
+        border-top:1px solid var(--border); padding:10px 12px; display:flex; gap:10px;
+        align-items:center; box-shadow:0 -2px 10px rgba(0,0,0,.06); z-index:20;}
+  .summary-bar .totals{flex:1; font-size:12px; color:var(--muted); line-height:1.4;}
+  .summary-bar .totals b{color:var(--text); font-size:15px;}
+  .btn{border:none; border-radius:8px; padding:11px 16px; font-size:14px; font-weight:600;
+       cursor:pointer;}
+  .btn.primary{background:var(--za); color:#fff;}
+  .btn.ghost{background:#eef2f7; color:var(--text);}
+  .btn.danger{background:#fde8e4; color:var(--comp);}
+  .btn:active{transform:scale(.97);}
+  .tabs{display:flex; gap:6px; margin-bottom:12px;}
+  .tabs button{flex:1; padding:9px; border-radius:8px; border:1px solid var(--border);
+        background:#fff; font-size:13px; font-weight:600; cursor:pointer; color:var(--muted);}
+  .tabs button.active{background:var(--za); color:#fff; border-color:var(--za);}
+  .record{background:var(--card); border-radius:10px; padding:12px; margin-bottom:8px;
+          font-size:13px; border-left:4px solid var(--za);}
+  .record.comp{border-left-color:var(--comp);}
+  .record .meta{color:var(--muted); font-size:11px; margin-top:4px;}
+  .record .counts{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .chip{background:#f1f4f9; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:600;}
+  .chip.za{background:#e6efff; color:var(--za);}
+  .chip.comp{background:#fdeae7; color:var(--comp);}
+  .empty{text-align:center; color:var(--muted); padding:30px 10px; font-size:14px;}
+  .hidden{display:none;}
+  .toast{position:fixed; bottom:100px; left:50%; transform:translateX(-50%);
+         background:var(--ok); color:#fff; padding:10px 18px; border-radius:8px;
+         font-size:13px; font-weight:600; opacity:0; transition:opacity .25s; z-index:50;}
+  .toast.show{opacity:1;}
+  .export-area{margin-top:10px;}
+  .export-area textarea{font-family:monospace; font-size:11px; height:160px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚌 Bus Ad Counter</h1>
+  <p>ZA vs Competitors — field tally</p>
+</header>
+
+<div class="wrap">
+
+  <div class="tabs">
+    <button id="tabCount" class="active" onclick="switchTab('count')">Count</button>
+    <button id="tabHistory" onclick="switchTab('history')">History</button>
+  </div>
+
+  <!-- ============ COUNT TAB ============ -->
+  <div id="countView">
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Observer</label>
+          <input id="observer" placeholder="Your name" value="">
+        </div>
+        <div>
+          <label>Date</label>
+          <input id="date" type="date">
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <div>
+          <label>Route / Line</label>
+          <input id="route" placeholder="e.g. Route 12">
+        </div>
+        <div>
+          <label>Location / Stop</label>
+          <input id="location" placeholder="e.g. Central Station">
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label>Bus / Vehicle ID (optional)</label>
+        <input id="busId" placeholder="e.g. BUS-0421">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="dot za"></span> ZA (our brand)</div>
+      <div id="zaList"></div>
+      <div class="add-brand">
+        <input id="newZa" placeholder="Add ZA product/line...">
+        <button onclick="addBrand('za')">+</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><span class="dot comp"></span> Competitors</div>
+      <div id="compList"></div>
+      <div class="add-brand">
+        <input id="newComp" placeholder="Add competitor brand...">
+        <button onclick="addBrand('comp')">+</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Notes (ad size, placement, condition, etc.)</label>
+      <textarea id="notes" rows="2" placeholder="e.g. rear panel, full wrap, damaged..."></textarea>
+    </div>
+
+    <button class="btn primary" style="width:100%; padding:14px; font-size:15px;"
+            onclick="saveRecord()">✓ Save this bus count</button>
+  </div>
+
+  <!-- ============ HISTORY TAB ============ -->
+  <div id="historyView" class="hidden">
+    <div id="historyList"></div>
+    <div class="card export-area">
+      <label>Export data (CSV)</label>
+      <textarea id="csvOut" readonly placeholder="Click 'Generate CSV' to see export..."></textarea>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn ghost" style="flex:1;" onclick="generateCSV()">Generate CSV</button>
+        <button class="btn primary" style="flex:1;" onclick="downloadCSV()">Download</button>
+      </div>
+      <button class="btn danger" style="width:100%; margin-top:8px;" onclick="clearAll()">Clear all data</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ STICKY SUMMARY ============ -->
+<div class="summary-bar">
+  <div class="totals" id="summaryTotals">ZA: <b>0</b> &nbsp;|&nbsp; Competitors: <b>0</b></div>
+  <button class="btn ghost" onclick="resetCounts()">Reset</button>
+</div>
+
+<div class="toast" id="toast">Saved ✓</div>
+
+<script>
+/* ---------------- DATA MODEL ---------------- */
+const STORAGE_KEY = 'busAdCounter_v1';
+
+// Default brands — edit these to match your real ZA products & competitors
+let brands = {
+  za:   ['ZA Original', 'ZA Lite', 'ZA Max'],
+  comp: ['Competitor A', 'Competitor B', 'Competitor C']
+};
+
+let counts = {};      // { brandName: number } for current bus
+let records = [];     // saved bus records
+
+/* ---------------- INIT ---------------- */
+function init(){
+  document.getElementById('date').value = new Date().toISOString().slice(0,10);
+  loadData();
+  resetCounts();
+  renderBrands();
+  renderHistory();
+  updateSummary();
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d.brands) brands = d.brands;
+      if(d.records) records = d.records;
+    }
+  }catch(e){ console.warn('load failed', e); }
+}
+
+function persist(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({brands, records}));
+}
+
+/* ---------------- BRAND RENDERING ---------------- */
+function renderBrands(){
+  renderList('zaList', brands.za, 'za');
+  renderList('compList', brands.comp, 'comp');
+}
+
+function renderList(elId, list, type){
+  const el = document.getElementById(elId);
+  if(!list.length){ el.innerHTML = '<div class="empty">No brands yet — add one below</div>'; return; }
+  el.innerHTML = list.map(b => `
+    <div class="brand-row">
+      <div class="brand-name">${escapeHtml(b)}</div>
+      <div class="stepper">
+        <button class="minus" onclick="dec('${escapeAttr(b)}')">−</button>
+        <span class="count-val" id="cnt-${cssSafe(b)}">${counts[b]||0}</span>
+        <button class="plus" onclick="inc('${escapeAttr(b)}')">+</button>
+      </div>
+    </div>`).join('');
+}
+
+function inc(brand){
+  counts[brand] = (counts[brand]||0) + 1;
+  refreshCount(brand);
+  updateSummary();
+}
+function dec(brand){
+  counts[brand] = Math.max(0, (counts[brand]||0) - 1);
+  refreshCount(brand);
+  updateSummary();
+}
+function refreshCount(brand){
+  const el = document.getElementById('cnt-'+cssSafe(brand));
+  if(el) el.textContent = counts[brand]||0;
+}
+
+function addBrand(type){
+  const input = document.getElementById(type==='za' ? 'newZa' : 'newComp');
+  const name = input.value.trim();
+  if(!name) return;
+  const list = type==='za' ? brands.za : brands.comp;
+  if(list.includes(name)){ alert('Brand already exists'); return; }
+  list.push(name);
+  input.value = '';
+  persist();
+  renderBrands();
+}
+
+/* ---------------- SUMMARY ---------------- */
+function updateSummary(){
+  let zaT = 0, compT = 0;
+  brands.za.forEach(b => zaT += counts[b]||0);
+  brands.comp.forEach(b => compT += counts[b]||0);
+  document.getElementById('summaryTotals').innerHTML =
+    `This bus — ZA: <b>${zaT}</b> &nbsp;|&nbsp; Competitors: <b>${compT}</b>`;
+}
+
+function resetCounts(){
+  counts = {};
+  renderBrands();
+  updateSummary();
+}
+
+/* ---------------- SAVE RECORD ---------------- */
+function saveRecord(){
+  const zaT = brands.za.reduce((s,b)=>s+(counts[b]||0),0);
+  const compT = brands.comp.reduce((s,b)=>s+(counts[b]||0),0);
+
+  if(zaT + compT === 0){
+    alert('No counts entered. Tap + on at least one brand first.');
+    return;
+  }
+
+  const rec = {
+    id: Date.now(),
+    observer: document.getElementById('observer').value.trim(),
+    date: document.getElementById('date').value,
+    route: document.getElementById('route').value.trim(),
+    location: document.getElementById('location').value.trim(),
+    busId: document.getElementById('busId').value.trim(),
+    notes: document.getElementById('notes').value.trim(),
+    counts: {...counts},
+    zaTotal: zaT,
+    compTotal: compT,
+    ts: new Date().toISOString()
+  };
+
+  records.unshift(rec);
+  persist();
+  resetCounts();
+  // keep context (route/location/date/observer) but clear busId & notes
+  document.getElementById('busId').value = '';
+  document.getElementById('notes').value = '';
+  renderHistory();
+  showToast('Saved ✓');
+}
+
+/* ---------------- HISTORY ---------------- */
+function renderHistory(){
+  const el = document.getElementById('historyList');
+  if(!records.length){
+    el.innerHTML = '<div class="empty">No records yet.<br>Count a bus and save it.</div>';
+    return;
+  }
+  el.innerHTML = records.map(r => {
+    const chips = Object.entries(r.counts)
+      .filter(([,v])=>v>0)
+      .map(([k,v])=>{
+        const isZa = brands.za.includes(k);
+        return `<span class="chip ${isZa?'za':'comp'}">${escapeHtml(k)}: ${v}</span>`;
+      }).join('');
+    return `
+      <div class="record ${r.compTotal>r.zaTotal?'comp':''}">
+        <div><b>${escapeHtml(r.route||'(no route)')}</b> — ${escapeHtml(r.location||'(no location)')}</div>
+        <div class="meta">${escapeHtml(r.date||'')} · ${escapeHtml(r.observer||'unknown')} ${r.busId?'· '+escapeHtml(r.busId):''}</div>
+        <div class="counts">${chips || '<span class="chip">no counts</span>'}</div>
+        ${r.notes?`<div class="meta" style="margin-top:6px;">📝 ${escapeHtml(r.notes)}</div>`:''}
+        <div class="meta" style="margin-top:6px;">ZA total: <b>${r.zaTotal}</b> · Competitor total: <b>${r.compTotal}</b></div>
+        <button class="btn danger" style="margin-top:8px; padding:6px 12px; font-size:12px;"
+                onclick="deleteRecord(${r.id})">Delete</button>
+      </div>`;
+  }).join('');
+}
+
+function deleteRecord(id){
+  if(!confirm('Delete this record?')) return;
+  records = records.filter(r => r.id !== id);
+  persist();
+  renderHistory();
+}
+
+function clearAll(){
+  if(!confirm('Delete ALL saved records and custom brands? This cannot be undone.')) return;
+  records = [];
+  persist();
+  renderHistory();
+  generateCSV();
+}
+
+/* ---------------- CSV EXPORT ---------------- */
+function generateCSV(){
+  if(!records.length){
+    document.getElementById('csvOut').value = 'No records to export.';
+    return;
+  }
+  const allBrands = [...brands.za, ...brands.comp];
+  const header = ['date','observer','route','location','busId','notes',
+                  ...allBrands.map(b=>`${b}${brands.za.includes(b)?' (ZA)':''}`),
+                  'ZA_total','Competitor_total'];
+  const rows = records.map(r => {
+    const row = [
+      r.date, r.observer, r.route, r.location, r.busId, r.notes,
+      ...allBrands.map(b => r.counts[b]||0),
+      r.zaTotal, r.compTotal
+    ];
+    return row.map(csvCell).join(',');
+  });
+  document.getElementById('csvOut').value = [header.map(csvCell).join(','), ...rows].join('\n');
+}
+
+function csvCell(v){
+  const s = String(v ?? '');
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+
+function downloadCSV(){
+  generateCSV();
+  const csv = document.getElementById('csvOut').value;
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bus-ad-count_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------- UI HELPERS ---------------- */
+function switchTab(t){
+  document.getElementById('tabCount').classList.toggle('active', t==='count');
+  document.getElementById('tabHistory').classList.toggle('active', t==='history');
+  document.getElementById('countView').classList.toggle('hidden', t!=='count');
+  document.getElementById('historyView').classList.toggle('hidden', t!=='history');
+  if(t==='history'){ renderHistory(); generateCSV(); }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1500);
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function cssSafe(s){ return String(s).replace(/[^a-zA-Z0-9]/g,'_'); }
+
+/* ---------------- GO ---------------- */
+init();
+</script>
+</body>
+</html>
